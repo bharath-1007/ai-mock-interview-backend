@@ -2,8 +2,12 @@ package com.example.ai_mock_interview_backend.client;
 
 import com.example.ai_mock_interview_backend.dto.QuestionRequestDTO;
 import com.example.ai_mock_interview_backend.dto.QuestionResponseDTO;
+import com.example.ai_mock_interview_backend.dto.EvaluationRequestDTO;
+import com.example.ai_mock_interview_backend.dto.EvaluationResponseDTO;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
@@ -48,6 +52,34 @@ public class AIServiceClient {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "AI question generation failed",
+                    e
+            );
+        }
+    }
+    public EvaluationResponseDTO evaluateAnswer(
+            EvaluationRequestDTO request) {
+
+        try {
+
+            return restClient.post()
+                    .uri("/evaluate-answer")
+                    .body(request)
+                    .retrieve()
+                    .body(EvaluationResponseDTO.class);
+
+        } catch (HttpServerErrorException e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "AI evaluation service failed. Please try again later.",
+                    e
+            );
+
+        } catch (ResourceAccessException e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Unable to connect to Python AI service.",
                     e
             );
         }
