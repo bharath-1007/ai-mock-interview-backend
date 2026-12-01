@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,8 +25,12 @@ public class EvaluationResultService {
     @Autowired
     private AIServiceClient aiServiceClient;
 
+    @Autowired
+    private AdaptiveDifficultyService adaptiveDifficultyService;
+
 
     // Evaluate candidate answer
+    @Transactional
     public EvaluationResult evaluateAnswer(Long answerId) {
 
         InterviewAnswer answer = interviewAnswerRepository
@@ -49,6 +54,14 @@ public class EvaluationResultService {
 
         InterviewSession session =
                 answer.getInterviewSession();
+
+        // Check whether interview is active
+        if (!"IN_PROGRESS".equals(session.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Interview session is not active"
+            );
+        }
 
         // Prepare request for Python AI service
         EvaluationRequestDTO request =
@@ -87,7 +100,16 @@ public class EvaluationResultService {
         );
 
         // Store result in MySQL
-        return evaluationResultRepository.save(result);
+        EvaluationResult savedResult =
+                evaluationResultRepository.save(result);
+
+        // Adaptive difficulty update
+        adaptiveDifficultyService.updateDifficulty(
+                session.getSessionId(),
+                savedResult.getScore()
+        );
+
+        return savedResult;
     }
 
 
