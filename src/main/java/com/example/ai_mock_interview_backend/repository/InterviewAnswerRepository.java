@@ -14,4 +14,6 @@ public interface InterviewAnswerRepository
 
     List<InterviewAnswer>
     findByInterviewQuestion_QuestionId(Long questionId);
+
+    long countByInterviewSession_SessionId(Long sessionId);
 }

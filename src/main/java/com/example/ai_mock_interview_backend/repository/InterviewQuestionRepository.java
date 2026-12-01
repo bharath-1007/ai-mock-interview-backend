@@ -11,4 +11,6 @@ public interface InterviewQuestionRepository
 
     List<InterviewQuestion>
     findByInterviewSession_SessionIdOrderByQuestionIdAsc(Long sessionId);
+
+    long countByInterviewSession_SessionId(Long sessionId);
 }

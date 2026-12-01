@@ -7,7 +7,12 @@ from models.evaluation_model import (
     EvaluationRequest,
     EvaluationResponse
 )
+from models.feedback_model import (
+    FeedbackRequest,
+    FeedbackResponse
+)
 from services.evaluation_service import evaluate_answer
+from services.feedback_service import generate_feedback
 import logging
 app = FastAPI(title="AI Mock Interview Service")
 @app.get("/")
@@ -79,4 +84,21 @@ def evaluate_answer_api(request: EvaluationRequest):
         raise HTTPException(
             status_code=502,
             detail=str(e)
+        )
+
+@app.post(
+    "/generate-feedback",
+    response_model=FeedbackResponse
+)
+def feedback(request: FeedbackRequest):
+
+    try:
+        return generate_feedback(request)
+
+    except Exception as e:
+        print("Feedback generation error:", type(e).__name__)
+
+        raise HTTPException(
+            status_code=502,
+            detail="AI feedback generation failed"
         )

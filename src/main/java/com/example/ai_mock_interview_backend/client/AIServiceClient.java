@@ -4,6 +4,8 @@ import com.example.ai_mock_interview_backend.dto.QuestionRequestDTO;
 import com.example.ai_mock_interview_backend.dto.QuestionResponseDTO;
 import com.example.ai_mock_interview_backend.dto.EvaluationRequestDTO;
 import com.example.ai_mock_interview_backend.dto.EvaluationResponseDTO;
+import com.example.ai_mock_interview_backend.dto.FeedbackRequestDTO;
+import com.example.ai_mock_interview_backend.dto.FeedbackResponseDTO;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpServerErrorException;
@@ -84,4 +86,14 @@ public class AIServiceClient {
             );
         }
     }
+    public FeedbackResponseDTO generateFeedback(
+            FeedbackRequestDTO request) {
+
+        return restClient.post()
+                .uri("/generate-feedback")
+                .body(request)
+                .retrieve()
+                .body(FeedbackResponseDTO.class);
+    }
+
 }
