@@ -1,14 +1,26 @@
 import os
-from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL")
 
-if not GEMINI_API_KEY:
-    raise ValueError("Gemini API key is missing")
+GEMINI_PRIMARY_MODEL = os.getenv(
+    "GEMINI_PRIMARY_MODEL",
+    "gemini-3.5-flash"
+)
 
-if not GEMINI_MODEL:
-    raise ValueError("Gemini model is missing")
+GEMINI_FALLBACK_MODEL = os.getenv(
+    "GEMINI_FALLBACK_MODEL", ""
+)
+
+AI_MAX_RETRIES = int(
+    os.getenv("AI_MAX_RETRIES", "2")
+)
+
+AI_RETRY_DELAY = float(
+    os.getenv("AI_RETRY_DELAY", "2")
+)
+
+# Backward compatibility
+GEMINI_MODEL = GEMINI_PRIMARY_MODEL

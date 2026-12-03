@@ -39,11 +39,19 @@ def evaluate_answer(request: EvaluationRequest):
 
     Consider the difficulty level while evaluating.
     Do not penalize minor grammatical errors.
+
     If the answer is empty or completely unrelated,
     assign zero to all criteria.
 
-    Provide constructive feedback and improvement
-    suggestions.
+    Feedback and Improvement Guidelines:
+
+    - Keep feedback within 1-2 short sentences.
+    - Keep improvementSuggestion within 1-2 short sentences.
+    - Each field must not exceed 20 words.
+    - Highlight only the most important strength or weakness.
+    - Provide specific and actionable improvement advice.
+    - Avoid repetition and lengthy explanations.
+    - Do not use bullet points or numbered lists.
 
     Return only valid JSON in the following format:
 
@@ -52,8 +60,8 @@ def evaluate_answer(request: EvaluationRequest):
         "relevance": 0,
         "completeness": 0,
         "clarity": 0,
-        "feedback": "Feedback about the answer",
-        "improvementSuggestion": "How to improve"
+        "feedback": "Short feedback about the answer",
+        "improvementSuggestion": "Short improvement advice"
     }}
 
     Do not include markdown or additional text.

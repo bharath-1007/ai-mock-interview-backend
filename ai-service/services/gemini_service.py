@@ -1,31 +1,98 @@
-from google import genai
-from config import GEMINI_API_KEY, GEMINI_MODEL
 import time
+import random
+import logging
+
+from google import genai
 from google.genai.errors import APIError
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+from config import (
+    GEMINI_API_KEY,
+    GEMINI_PRIMARY_MODEL,
+    GEMINI_FALLBACK_MODEL,
+    AI_MAX_RETRIES,
+    AI_RETRY_DELAY
+)
+
+logger = logging.getLogger(__name__)
+
+client = genai.Client(
+    api_key=GEMINI_API_KEY
+)
+
+RETRYABLE_ERRORS = {429, 500, 502, 503, 504}
+
 
 def generate_response(prompt: str):
 
-    max_retries = 3
+    models = [GEMINI_PRIMARY_MODEL]
 
-    for attempt in range(max_retries):
+    if (
+        GEMINI_FALLBACK_MODEL
+        and GEMINI_FALLBACK_MODEL not in models
+    ):
+        models.append(GEMINI_FALLBACK_MODEL)
 
-        try:
-            response = client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents=prompt
-            )
+    last_error = None
 
-            return response.text
+    for model in models:
 
-        except APIError as e:
+        for attempt in range(AI_MAX_RETRIES + 1):
 
-            if e.code != 503 or attempt == max_retries - 1:
-                raise
+            try:
+                logger.info(
+                    "Calling model: %s", model
+                )
 
-            delay = 2 ** (attempt + 1)
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt
+                )
 
-            print(f"Gemini unavailable. Retrying in {delay} seconds...")
+                # Token usage tracking
+                usage = response.usage_metadata
 
-            time.sleep(delay)
+                if usage:
+                    logger.info(
+                        "Model: %s | Input: %s | "
+                        "Output: %s | Total: %s",
+                        model,
+                        usage.prompt_token_count,
+                        usage.candidates_token_count,
+                        usage.total_token_count
+                    )
+
+                return response.text
+
+            except APIError as e:
+
+                last_error = e
+
+                if e.code not in RETRYABLE_ERRORS:
+                    raise
+
+                logger.warning(
+                    "Model %s failed: %s",
+                    model, e.code
+                )
+
+                if attempt == AI_MAX_RETRIES:
+                    break
+
+                delay = (
+                    AI_RETRY_DELAY * (2 ** attempt)
+                    + random.uniform(0, 0.5)
+                )
+
+                logger.warning(
+                    "Retrying in %.2f seconds",
+                    delay
+                )
+
+                time.sleep(delay)
+
+        logger.warning(
+            "Attempts exhausted for model: %s",
+            model
+        )
+
+    raise last_error
